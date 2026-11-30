@@ -159,6 +159,14 @@ void Mesh::load(const tinygltf::Model& model, const tinygltf::Mesh& mesh, const 
 
                 indices = std::make_unique<uint8_t[]>(numIndices * indexElementSize);
                 loadAccessorData(indices.get(), indexElementSize, indexElementSize, numIndices, model, primitive.indices);
+                if (indexElementSize == 1)   // D3D12 has no 8-bit index format: widen to 16 bits
+                {
+                    std::unique_ptr<uint8_t[]> wide(new uint8_t[numIndices * sizeof(uint16_t)]);
+                    for (uint32_t i = 0; i < numIndices; ++i)
+                        reinterpret_cast<uint16_t*>(wide.get())[i] = indices[i];
+                    indices = std::move(wide);
+                    indexElementSize = sizeof(uint16_t);
+                }
             }
         }
 

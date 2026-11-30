@@ -261,7 +261,7 @@ void ModuleRender::imGuiDrawCommands()
     if (renderTexture->isValid())
     {
         ImGui::Image((ImTextureID)taaPass->getSrvHandle().ptr, canvasSize);
-        //ImGui::Image((ImTextureID)renderTexture->getSrvHandle().ptr, canvasSize);
+        ImGui::Image((ImTextureID)renderTexture->getSrvHandle().ptr, canvasSize);
     }
 
     if (showGuizmo)

@@ -70,9 +70,9 @@ bool ModuleStaticBuffer::allocIndexBuffer(UINT numIndices, UINT strideInBytes, c
 {
     if(allocBuffer(numIndices * strideInBytes, initData, view.BufferLocation, view.SizeInBytes))
     {
-        const DXGI_FORMAT formats[3] = {DXGI_FORMAT_R8_UINT, DXGI_FORMAT_R16_UINT, DXGI_FORMAT_R32_UINT};
+        const DXGI_FORMAT formats[2] = { DXGI_FORMAT_R16_UINT, DXGI_FORMAT_R32_UINT};
 
-        view.Format = formats[strideInBytes >> 1];
+        view.Format = formats[(strideInBytes >> 1) - 1];
 
         return true;
     }

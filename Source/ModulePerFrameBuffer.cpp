@@ -29,7 +29,7 @@ bool ModulePerFrameBuffer::init()
     device->CreateCommittedResource(&defaultProps, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(&defaultBuffer));
     defaultBuffer->SetName(L"Default Ring Buffer");
 
-    device->CreateCommittedResource(&stagingProps, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(&stagingBuffer));
+    device->CreateCommittedResource(&stagingProps, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&stagingBuffer));
     stagingBuffer->SetName(L"Staging Default Ring Buffer");    
         
     CD3DX12_RANGE readRange(0, 0);

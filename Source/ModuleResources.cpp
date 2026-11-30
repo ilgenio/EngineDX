@@ -180,17 +180,15 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromImage(const ScratchImag
 
     if (metaData.dimension == TEX_DIMENSION_TEXTURE2D)
     {
-        D3D12_RESOURCE_DESC desc = CD3DX12_RESOURCE_DESC::Tex2D(metaData.format, UINT64(metaData.width), UINT(metaData.height),
-            UINT16(metaData.arraySize), UINT16(metaData.mipLevels));
-
-        CD3DX12_HEAP_PROPERTIES heapProps = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_DEFAULT);
-        bool ok = SUCCEEDED(device->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc, 
-                                                            D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&texture)));
+        ID3D12Resource* texturePtr = nullptr;
+        bool ok = SUCCEEDED(CreateTexture(device, metaData, &texturePtr));
 
         ComPtr<ID3D12Resource> upload;
         if (ok)
         {
-            _ASSERTE(metaData.mipLevels * metaData.arraySize == image.GetImageCount());
+            texture = texturePtr;
+            texturePtr->Release();
+
             upload = createUploadBuffer(GetRequiredIntermediateSize(texture.Get(), 0, UINT(image.GetImageCount())));
             ok = upload != nullptr;
         }
@@ -200,19 +198,9 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromImage(const ScratchImag
             std::vector<D3D12_SUBRESOURCE_DATA> subData;
             subData.reserve(image.GetImageCount());
 
-            for (size_t item = 0; item < metaData.arraySize; ++item)
-            {
-                for (size_t level = 0; level < metaData.mipLevels; ++level)
-                {
-                    const DirectX::Image* subImg = image.GetImage(level, item, 0);
+            ok = SUCCEEDED(PrepareUpload(device, image.GetImages(), image.GetImageCount(), metaData, subData));
 
-                    D3D12_SUBRESOURCE_DATA data = { subImg->pixels, (LONG_PTR)subImg->rowPitch, (LONG_PTR)subImg->slicePitch };
-
-                    subData.push_back(data);
-                }
-            }
-
-            ok = UpdateSubresources(commandList.Get(), texture.Get(), upload.Get(), 0, 0, UINT(image.GetImageCount()), subData.data()) != 0;
+            ok = ok && UpdateSubresources(commandList.Get(), texture.Get(), upload.Get(), 0, 0, UINT(image.GetImageCount()), subData.data()) != 0;
         }
 
         if(ok)

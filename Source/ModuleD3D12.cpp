@@ -21,6 +21,7 @@ ModuleD3D12::~ModuleD3D12()
 bool ModuleD3D12::init()
 {   
 #if defined(_DEBUG)
+    PIXLoadLatestWinPixGpuCapturerLibrary();
     enableDebugLayer();
 #endif 
 
