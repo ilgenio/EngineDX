@@ -16,9 +16,10 @@ cbuffer Constants : register(b0)
     uint prevHeight;
 };
 
-Texture2D<float4> current : register(t0);
-Texture2D<float> depth : register(t1);
-Texture2D<float2> velocity : register(t2);
+Texture2D<float4> currentColorTex : register(t0);
+Texture2D<float4> prevColorTex : register(t1);
+Texture2D<float> depth : register(t2);
+Texture2D<float2> velocity : register(t3);
 
 RWTexture2D<float4> taaResult : register(u0);
 
@@ -52,19 +53,19 @@ void main(uint2 globalIdx : SV_DispatchThreadID)
     if(prevUV.x < 0.0 || prevUV.x > 1.0 || prevUV.y < 0.0 || prevUV.y > 1.0)
     {
         // Outside the previous frame's bounds, use current color
-        taaResult[globalIdx] = current[globalIdx];
+        taaResult[globalIdx] = currentColorTex[globalIdx];
         return;
     }
 
     uint2 prevPos = uint2(prevUV * float2(prevWidth, prevHeight));
     
-    float3 prevColor = taaResult[prevPos].rgb;    
-    float3 currentColor = current[globalIdx].rgb;
+    float3 prevColor = prevColorTex[prevPos].rgb;    
+    float3 currentColor = currentColorTex[globalIdx].rgb;
 
     // colour clampling
 
-    float3 minColor = 9999.0;
-    float3 maxColor = -9999.0;
+    float3 minColor = float3(9999.0, 9999.0, 9999.0);
+    float3 maxColor = float3(-9999.0, -9999.0, -9999.0);
 
     for(int i = -1; i <= 1; ++i)
     {
@@ -76,7 +77,7 @@ void main(uint2 globalIdx : SV_DispatchThreadID)
             {
                 continue;
             }
-            float3 sampleColor = current[offsetPos].rgb;
+            float3 sampleColor = currentColorTex[offsetPos].rgb;
 
             minColor = min(minColor, sampleColor);
             maxColor = max(maxColor, sampleColor);

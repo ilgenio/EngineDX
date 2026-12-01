@@ -27,7 +27,10 @@ void TAAPass::render(ID3D12GraphicsCommandList* commandList, const RenderData& r
 {
     BEGIN_EVENT(commandList, "TAA Pass");
 
-    CD3DX12_RESOURCE_BARRIER toUAV = CD3DX12_RESOURCE_BARRIER::Transition(taaResult.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+    UINT prevResult = currentResult;
+    currentResult = (currentResult + 1) % 2;
+
+    CD3DX12_RESOURCE_BARRIER toUAV = CD3DX12_RESOURCE_BARRIER::Transition(taaResult[currentResult].Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
     commandList->ResourceBarrier(1, &toUAV);
 
     commandList->SetComputeRootSignature(rootSignature.Get());
@@ -47,20 +50,22 @@ void TAAPass::render(ID3D12GraphicsCommandList* commandList, const RenderData& r
     ModuleRingBuffer* ringBuffer = app->getRingBuffer();
 
     commandList->SetComputeRootConstantBufferView(ROOT_TAA_CONSTANTS, ringBuffer->alloc(&constants));
-    commandList->SetComputeRootDescriptorTable(ROOT_TAA_PREVIOUS, currentFrame);
+    commandList->SetComputeRootDescriptorTable(ROOT_TAA_CURRENT_COLOR, currentFrame);
+    commandList->SetComputeRootDescriptorTable(ROOT_TAA_PREV_COLOR, tableDesc.getGPUHandle(prevResult * 2));
     commandList->SetComputeRootDescriptorTable(ROOT_TAA_DEPTH, renderData.gBuffer.getSrvTableDesc().getGPUHandle(GBuffer::BUFFER_DEPTH));
     commandList->SetComputeRootDescriptorTable(ROOT_TAA_VELOCITY, renderData.gBuffer.getSrvTableDesc().getGPUHandle(GBuffer::BUFFER_VELOCITY));
-    commandList->SetComputeRootDescriptorTable(ROOT_TAA_CURRENT, tableDesc.getGPUHandle(1));
+    commandList->SetComputeRootDescriptorTable(ROOT_TAA_RESULT, tableDesc.getGPUHandle(currentResult * 2 + 1));
 
     UINT numGroupsX = getDivisedSize(width, 8);
     UINT numGroupsY = getDivisedSize(height, 8);
 
     commandList->Dispatch(numGroupsX, numGroupsY, 1);
 
-    CD3DX12_RESOURCE_BARRIER toSRV = CD3DX12_RESOURCE_BARRIER::Transition(taaResult.Get(), D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    CD3DX12_RESOURCE_BARRIER toSRV = CD3DX12_RESOURCE_BARRIER::Transition(taaResult[currentResult].Get(), D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     commandList->ResourceBarrier(1, &toSRV);
 
     END_EVENT(commandList);
+
 }
 
 bool TAAPass::createRootSignature()
@@ -69,16 +74,18 @@ bool TAAPass::createRootSignature()
     CD3DX12_ROOT_PARAMETER rootParameter[NUM_ROOT_PARAMETERS_TAA] = {};
 
     CD3DX12_DESCRIPTOR_RANGE sourceRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 0);
-    CD3DX12_DESCRIPTOR_RANGE depthRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 1);
-    CD3DX12_DESCRIPTOR_RANGE velocityRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 2);
+    CD3DX12_DESCRIPTOR_RANGE prevRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 1);
+    CD3DX12_DESCRIPTOR_RANGE depthRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 2);
+    CD3DX12_DESCRIPTOR_RANGE velocityRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 3);
 
     CD3DX12_DESCRIPTOR_RANGE uavRange(D3D12_DESCRIPTOR_RANGE_TYPE_UAV, 1, 0);
 
     rootParameter[ROOT_TAA_CONSTANTS].InitAsConstantBufferView(0, 0, D3D12_SHADER_VISIBILITY_ALL);
-    rootParameter[ROOT_TAA_PREVIOUS].InitAsDescriptorTable(1, &sourceRange, D3D12_SHADER_VISIBILITY_ALL);
+    rootParameter[ROOT_TAA_CURRENT_COLOR].InitAsDescriptorTable(1, &sourceRange, D3D12_SHADER_VISIBILITY_ALL);
+    rootParameter[ROOT_TAA_PREV_COLOR].InitAsDescriptorTable(1, &prevRange, D3D12_SHADER_VISIBILITY_ALL);
     rootParameter[ROOT_TAA_DEPTH].InitAsDescriptorTable(1, &depthRange, D3D12_SHADER_VISIBILITY_ALL);
     rootParameter[ROOT_TAA_VELOCITY].InitAsDescriptorTable(1, &velocityRange, D3D12_SHADER_VISIBILITY_ALL);
-    rootParameter[ROOT_TAA_CURRENT].InitAsDescriptorTable(1, &uavRange, D3D12_SHADER_VISIBILITY_ALL);
+    rootParameter[ROOT_TAA_RESULT].InitAsDescriptorTable(1, &uavRange, D3D12_SHADER_VISIBILITY_ALL);
     rootSignatureDesc.Init(NUM_ROOT_PARAMETERS_TAA, rootParameter, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_NONE);
 
     rootSignature = app->getD3D12()->createRootSignature(rootSignatureDesc);
@@ -112,12 +119,16 @@ void TAAPass::resize(UINT width, UINT height)
 
     ModuleResources* resources = app->getResources();
 
-    resources->deferRelease(taaResult);
+    resources->deferRelease(taaResult[0]);
+    resources->deferRelease(taaResult[1]);
 
-    taaResult = resources->createUnorderedAccessTexture2D(DXGI_FORMAT_R8G8B8A8_UNORM, width, height, "taaResult");
+    taaResult[0] = resources->createUnorderedAccessTexture2D(DXGI_FORMAT_R8G8B8A8_UNORM, width, height, "taaResult_0");
+    taaResult[1] = resources->createUnorderedAccessTexture2D(DXGI_FORMAT_R8G8B8A8_UNORM, width, height, "taaResult_1");
 
     ModuleShaderDescriptors* shaderDescriptors = app->getShaderDescriptors();
     tableDesc = shaderDescriptors->allocTable();
-    tableDesc.createTextureSRV(taaResult.Get(), 0);
-    tableDesc.createTextureUAV(taaResult.Get(), 1);
+    tableDesc.createTextureSRV(taaResult[0].Get(), 0);
+    tableDesc.createTextureUAV(taaResult[0].Get(), 1);
+    tableDesc.createTextureSRV(taaResult[1].Get(), 2);
+    tableDesc.createTextureUAV(taaResult[1].Get(), 3);
 }
