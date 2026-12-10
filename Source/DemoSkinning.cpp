@@ -21,15 +21,18 @@ bool DemoSkinning::init()
 
     app->getScene()->getSkybox()->init("Assets/Textures/san_giuseppe_bridge_4k.hdr", false);
 
-    modelIdx = scene->addModel("Assets/Models/Elf_arbalester/Elf_arbalester.gltf");
+    //modelIdx = scene->addModel("Assets/Models/Elf_arbalester/Elf_arbalester.gltf");
+    modelIdx = scene->addModel("Assets/Models/T_Volt/T_Volt.gltf");
 
+    /*
     for (int i = 0; i < ANIM_COUNT; ++i)
     {
         anims[i] = scene->addClip("Assets/Models/Elf_arbalester/Elf_arbalester.gltf", i);
     }
+    */
 
-    std::shared_ptr<Model> character = scene->getModel(modelIdx);
-    character->playAnim(scene->getClip(anims[IDLE_LONG]));
+    //std::shared_ptr<Model> character = scene->getModel(modelIdx);
+    //character->playAnim(scene->getClip(anims[IDLE_LONG]));
     currentAnim = IDLE_LONG;
 
     ModuleCamera* camera = app->getCamera();
