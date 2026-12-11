@@ -112,6 +112,7 @@ Light* Scene::addLight(const Spot &spot)
 
 void Scene::onRemoveLight(Light *light)
 {
+
     switch (light->type)
     {
         case LIGHT_DIRECTIONAL:

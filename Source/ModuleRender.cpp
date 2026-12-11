@@ -125,7 +125,7 @@ void ModuleRender::updateShadowFrustum()
             maxDistance = std::max(maxDistance, minDistance + 0.0001f);
         }
 
-        Matrix proj = Matrix::CreatePerspectiveFieldOfView(aspect, camera->getFov(), minDistance, maxDistance);
+        Matrix proj = Matrix::CreatePerspectiveFieldOfView(camera->getFov(), aspect, minDistance, maxDistance);
             
         BoundingFrustum frustum;
         frustum.CreateFromMatrix(frustum, proj, true);
@@ -260,8 +260,14 @@ void ModuleRender::imGuiDrawCommands()
 
     if (renderTexture->isValid())
     {
-        ImGui::Image((ImTextureID)taaPass->getSrvHandle().ptr, canvasSize);
-        ImGui::Image((ImTextureID)renderTexture->getSrvHandle().ptr, canvasSize);
+        if (applyTAA)
+        {
+            ImGui::Image((ImTextureID)taaPass->getSrvHandle().ptr, canvasSize);
+        }
+        else
+        {
+            ImGui::Image((ImTextureID)renderTexture->getSrvHandle().ptr, canvasSize);
+        }
     }
 
     if (showGuizmo)
@@ -297,14 +303,18 @@ void ModuleRender::updatePerFrameData()
     const Matrix& invView = camera->getCamera(); // Note: camera matrix is the inverse of the view matrix
     const Matrix& view = camera->getView();
     Matrix projNoJitter = camera->getPerspectiveProj(aspect);
-
-    Vector2 halton = halton23(frameIndex++) - Vector2(0.5f, 0.5f);
-    Vector2 jitter = halton * Vector2(1.0f/width, 1.0f/height); 
-
     Matrix proj = projNoJitter;
 
-    proj.m[2][0] = jitter.x;
-    proj.m[2][1] = jitter.y;
+    if (applyTAA)
+    {
+        // Apply jitter to the projection matrix for TAA
+        Vector2 halton = halton23(frameIndex++) - Vector2(0.5f, 0.5f);
+        LOG("halton: [%f, %f]", halton.x, halton.y);
+        Vector2 jitter = halton * Vector2(2.0f / width, 2.0f / height);  // Note: NDC space is [-1, 1], so we need to scale by 2.0f
+
+        proj.m[2][0] = jitter.x;
+        proj.m[2][1] = jitter.y;
+    }
 
     renderData.prevViewProjNoJitter = renderData.viewProjNoJitter;
     renderData.prevWidth = renderData.width;
@@ -457,7 +467,10 @@ void ModuleRender::render()
         renderToTexture(commandList);
 
         // TAA Pass
-        taaPass->render(commandList, renderData, renderTexture->getSrvHandle());
+        if (applyTAA)
+        {
+            taaPass->render(commandList, renderData, renderTexture->getSrvHandle());
+        }
     }
 
     // Set backbuffer render target and transition to RT

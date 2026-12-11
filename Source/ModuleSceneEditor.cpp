@@ -367,6 +367,11 @@ void ModuleSceneEditor::imGuiDrawProperties()
         imGuiDrawDecalProperties();
     }
 
+    ImGui::Separator();
+    bool taaEnabled = app->getRender()->getApplyTAA();
+    ImGui::Checkbox("TAA Enabled", &taaEnabled);
+    app->getRender()->setApplyTAA(taaEnabled);
+
     ImGui::End();   
 
 }

@@ -146,9 +146,7 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromMemory(const void* data
     ok = ok || SUCCEEDED(LoadFromTGAMemory(data, size, TGA_FLAGS_NONE, nullptr, image));
     ok = ok || SUCCEEDED(LoadFromWICMemory(data, size, DirectX::WIC_FLAGS_NONE, nullptr, image));
 
-    ok = ok && createTextureFromImage(image, name);
-
-    return nullptr;
+    return createTextureFromImage(image, name);
 }
 
 ComPtr<ID3D12Resource> ModuleResources::createTextureFromFile(const std::filesystem::path& path, bool defaultSRGB)

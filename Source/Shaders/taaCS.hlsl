@@ -48,7 +48,7 @@ void main(uint2 globalIdx : SV_DispatchThreadID)
     float2 uv = (float2(globalIdx) + float2(0.5, 0.5)) / float2(width, height);
 
     float2 prevUV = uv - velocity[globalIdx]; // Use velocity buffer for reprojection
-    //float2 prevUV = reproject(uv, currentDepth);
+//    float2 prevUV = reproject(uv, currentDepth);
 
     if(prevUV.x < 0.0 || prevUV.x > 1.0 || prevUV.y < 0.0 || prevUV.y > 1.0)
     {

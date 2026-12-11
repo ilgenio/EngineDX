@@ -48,6 +48,7 @@ class ModuleRender : public Module
     std::unique_ptr<RenderTexture>      renderTexture;    
 
     bool showGuizmo = false;
+    bool applyTAA = true;
     Matrix guizmoTransform = Matrix::Identity;
     ImGuizmo::OPERATION gizmoOperation = ImGuizmo::TRANSLATE;
 
@@ -79,6 +80,9 @@ public:
 
     void addRenderCallback(const RenderCallback& callback) { renderCallbacks.push_back(callback); }
     void clearRenderCallbacks() { renderCallbacks.clear(); }
+    
+    void setApplyTAA(bool apply) { applyTAA = apply; }
+    bool getApplyTAA() const { return applyTAA; }
 
     // Guizmo management stuff 
     void setShowGuizmo(bool show) { showGuizmo = show; }
