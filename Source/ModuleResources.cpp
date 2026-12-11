@@ -273,7 +273,7 @@ void ModuleResources::preRender()
 
     UINT completedFrame = app->getD3D12()->getLastCompletedFrame();
 
-    for(int i=0; i < deferredFrees.size(); ++i)
+    for(int i=0; i < deferredFrees.size();)
     {
         if(completedFrame >= deferredFrees[i].frame)
         {

@@ -309,7 +309,7 @@ void ModuleRender::updatePerFrameData()
     {
         // Apply jitter to the projection matrix for TAA
         Vector2 halton = halton23(frameIndex++) - Vector2(0.5f, 0.5f);
-        LOG("halton: [%f, %f]", halton.x, halton.y);
+        //LOG("halton: [%f, %f]", halton.x, halton.y);
         Vector2 jitter = halton * Vector2(2.0f / width, 2.0f / height);  // Note: NDC space is [-1, 1], so we need to scale by 2.0f
 
         proj.m[2][0] = jitter.x;

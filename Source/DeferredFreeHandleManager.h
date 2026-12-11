@@ -20,14 +20,17 @@ public:
     {
         _ASSERT_EXPR(HandleManager<size>::validHandle(handle), L"Invalid handle");
 
-        for (DeferredFree& df : deferredFrees)
+        for (size_t i = 0; i < deferredFreeCount; ++i)
         {
+            DeferredFree& df = deferredFrees[i];
             if (df.handle == handle)
             {
                 df.frame = currentFrame;
                 return;
             }
         }
+
+        _ASSERT_EXPR(deferredFreeCount < size, L"Deferred free array is full");
 
         deferredFrees[deferredFreeCount++] = { currentFrame, handle};
     }

@@ -9,7 +9,6 @@
 #include "ModuleSamplers.h"
 #include "ModuleRingBuffer.h"
 #include "ModuleStaticBuffer.h"
-#include "ModulePerFrameBuffer.h"
 #include "ModuleScene.h"
 #include "ModuleSceneEditor.h"
 #include "ModuleRender.h"
@@ -28,7 +27,6 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     modules.push_back(samplers = new ModuleSamplers());
     modules.push_back(ringBuffer = new ModuleRingBuffer());
     modules.push_back(staticBuffer = new ModuleStaticBuffer());
-    modules.push_back(perFrameBuffer = new ModulePerFrameBuffer());
 
     bool demoFound = false;
     if (argc > 1)

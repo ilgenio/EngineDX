@@ -24,8 +24,8 @@ uint getTileIndex(uint x, uint y, uint width)
 
 uint getTileIndexFromNDC(float2 ndcPos, uint width, uint height)
 {
-    uint x = uint(saturate(ndcPos.x * 0.5 + 0.5) * width) / TILE_RES;
-    uint y = uint((1.0 - saturate(ndcPos.y * 0.5 + 0.5)) * height) / TILE_RES;
+    uint x = uint(saturate(ndcPos.x * 0.5 + 0.5) * width);
+    uint y = uint((1.0 - saturate(ndcPos.y * 0.5 + 0.5)) * height);
 
     return getTileIndex(x, y, width);
 }

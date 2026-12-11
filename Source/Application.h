@@ -19,7 +19,6 @@ class ModuleTargetDescriptors;
 class ModuleSamplers;
 class ModuleRingBuffer;
 class ModuleStaticBuffer;
-class ModulePerFrameBuffer;
 
 class Application
 {
@@ -41,7 +40,6 @@ public:
     ModuleTargetDescriptors*    getTargetDescriptors() { return targetDescriptors;  }
     ModuleSamplers*             getSamplers() { return samplers;  }
     ModuleStaticBuffer*         getStaticBuffer() { return staticBuffer;  }
-    ModulePerFrameBuffer*       getPerFrameBuffer() { return perFrameBuffer; }
     ModuleScene*                getScene() { return scene; }
     ModuleSceneEditor*          getSceneEditor() { return sceneEditor; }
 
@@ -75,7 +73,6 @@ private:
     ModuleRender* render = nullptr;
     ModuleResources* resources = nullptr;
     ModuleStaticBuffer* staticBuffer = nullptr;
-    ModulePerFrameBuffer* perFrameBuffer = nullptr;
     ModuleShaderDescriptors* shaderDescriptors = nullptr;
     ModuleTargetDescriptors* targetDescriptors = nullptr;
     ModuleSamplers* samplers = nullptr;

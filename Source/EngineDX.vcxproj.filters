@@ -247,9 +247,6 @@
     <ClCompile Include="BuildTileLightsPass.cpp">
       <Filter>Passes</Filter>
     </ClCompile>
-    <ClCompile Include="ModulePerFrameBuffer.cpp">
-      <Filter>Modules</Filter>
-    </ClCompile>
     <ClCompile Include="Decal.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
@@ -545,9 +542,6 @@
     </ClInclude>
     <ClInclude Include="BuildTileLightsPass.h">
       <Filter>Passes</Filter>
-    </ClInclude>
-    <ClInclude Include="ModulePerFrameBuffer.h">
-      <Filter>Modules</Filter>
     </ClInclude>
     <ClInclude Include="Decal.h">
       <Filter>Scene</Filter>

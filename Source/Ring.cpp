@@ -34,6 +34,12 @@ void Ring::updateFrame(unsigned frameIdx)
     totalAllocated -= allocatedInFrame[currentFrame];
 
     allocatedInFrame[currentFrame] = 0;
+
+    if(head == tail && totalAllocated == 0)
+    {
+        head = 0;
+        tail = 0;
+    }
 }
 
 size_t Ring::alloc(size_t size)

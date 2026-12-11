@@ -17,9 +17,8 @@
 
 #include "Mesh.h"
 
-#define SHADOW_MAP_SIZE 1 << 12
-#define EXPONENTIAL_CLEAR_COLOR 655386.0f 
-// 655386.0f // 2^16, we use FP16 format for shadow map, so the maximum representable value is 65536.0f
+constexpr UINT SHADOW_MAP_SIZE = 1 << 12;
+constexpr float EXPONENTIAL_CLEAR_COLOR = float(2^32);
 
 #define GROUP_SIZE_X 8  
 #define GROUP_SIZE_Y 8
@@ -127,7 +126,7 @@ void ShadowMapPass::blurShadowMap(ID3D12GraphicsCommandList* commandList)
     commandList->SetComputeRootConstantBufferView(ROOT_BLUR_CONSTANTS, ringBuffer->alloc(&blurData));
     commandList->SetComputeRootDescriptorTable(ROOT_BLUR_INPUT, srvDesc.getGPUHandle(0));
     commandList->SetComputeRootDescriptorTable(ROOT_BLUR_OUTPUT, srvDesc.getGPUHandle(2));
-    commandList->SetComputeRootDescriptorTable(ROOT_BLUR_SAMPLERS, app->getSamplers()->getGPUHandle(ModuleSamplers::LINEAR_WRAP));
+    commandList->SetComputeRootDescriptorTable(ROOT_BLUR_SAMPLERS, app->getSamplers()->getGPUHandle(ModuleSamplers::LINEAR_CLAMP));
 
     CD3DX12_RESOURCE_BARRIER barriers[2];
 
