@@ -27,7 +27,27 @@ Scene::Scene()
 
 Scene::~Scene()
 {
-    _ASSERT_EXPR(models.empty(), L"There are live models!!");
+    // Clean up models
+    for (auto* model : models) {
+        delete model;
+    }
+    models.clear();
+    
+    // Clean up lights
+    for (auto* light : directionalLights) {
+        delete light;
+    }
+    directionalLights.clear();
+    
+    for (auto* light : pointLights) {
+        delete light;
+    }
+    pointLights.clear();
+    
+    for (auto* light : spotLights) {
+        delete light;
+    }
+    spotLights.clear();
 }
 
 Model* Scene::loadModel(const char* fileName)
@@ -92,9 +112,18 @@ Light* Scene::addLight(const Spot &spot)
 
 void Scene::onRemoveLight(Light *light)
 {
-    //std::erase(directionalLights, light);
-    //std::erase(pointLights, light);
-    //std::erase(spotLights, light);
+    switch (light->type)
+    {
+        case LIGHT_DIRECTIONAL:
+            std::erase(directionalLights, light->data.directional);
+        break;
+        case LIGHT_POINT:
+            std::erase(pointLights, light->data.point);
+            break;
+        case LIGHT_SPOT:
+            std::erase(spotLights, light->data.spot);
+            break;
+    }
 }
 
 void Scene::updateAnimations(float deltaTime)

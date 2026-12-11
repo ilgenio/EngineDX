@@ -29,10 +29,11 @@ bool DemoSkinning::init()
     {
         anims[i] = scene->addClip("Assets/Models/Elf_arbalester/Elf_arbalester.gltf", i);
     }
-    */
+    
 
-    //std::shared_ptr<Model> character = scene->getModel(modelIdx);
-    //character->playAnim(scene->getClip(anims[IDLE_LONG]));
+    std::shared_ptr<Model> character = scene->getModel(modelIdx);
+    character->playAnim(scene->getClip(anims[IDLE_LONG]));
+    */
     currentAnim = IDLE_LONG;
 
     ModuleCamera* camera = app->getCamera();

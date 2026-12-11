@@ -22,13 +22,12 @@ ModuleScene::~ModuleScene()
 
 bool ModuleScene::cleanUp()
 {
-    models.clear();
-    animations.clear();
-
     skybox.reset();
-    scene.reset();
     models.clear();
     animations.clear();
+    lights.clear();
+
+    scene.reset();
 
     return true;
 }

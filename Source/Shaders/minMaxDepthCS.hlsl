@@ -8,7 +8,6 @@ cbuffer MinMaxDepthData : register(b0)
 
 Texture2D<float> inputDepth : register(t0);
 Texture2D<float2> inputMinMax : register(t1);
-Texture2D<float2> input : register(t0);
 
 RWTexture2D<float2> output : register(u0); // R = min depth, G = max depth
 

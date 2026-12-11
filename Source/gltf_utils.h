@@ -21,12 +21,12 @@ inline bool loadAccessorData(uint8_t* data, size_t elemSize, size_t stride, size
 {
     const tinygltf::Accessor& accessor = model.accessors[index];
     const tinygltf::BufferView& view = model.bufferViews[accessor.bufferView];
-    size_t defaultStride = accessor.ByteStride(view);
+    size_t bufferElemSize = getAccessorElementSize(accessor);
 
-    if (count == accessor.count && defaultStride == elemSize)
+    if (count == accessor.count && bufferElemSize == elemSize)
     {
         const uint8_t* bufferData = reinterpret_cast<const uint8_t*>(&(model.buffers[view.buffer].data[accessor.byteOffset + view.byteOffset]));
-        size_t bufferStride = view.byteStride == 0 ? defaultStride : view.byteStride;
+        size_t bufferStride = accessor.ByteStride(view); 
 
         for (uint32_t i = 0; i < count; ++i)
         {

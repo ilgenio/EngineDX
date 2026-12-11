@@ -63,12 +63,8 @@ void RenderMeshPass::render(ID3D12GraphicsCommandList* commandList, std::span<co
             Matrix mvp = (mesh.transform * renderData.viewProj).Transpose();
             commandList->SetGraphicsRoot32BitConstants(SLOT_MVP_MATRIX, sizeof(Matrix) / sizeof(UINT32), &mvp, 0);
 
-            PerInstance perInstance;
+            PerInstance perInstance = {};
             perInstance.material = mesh.material->getData();
-
-            commandList->SetGraphicsRootConstantBufferView(SLOT_PER_INSTANCE_CB, ringBuffer->alloc(&perInstance));
-            commandList->SetGraphicsRootDescriptorTable(SLOT_TEXTURES_TABLE, mesh.material->getTextureTable());
-            commandList->IASetVertexBuffers(0, 1, &mesh.mesh->getVertexBufferView());
 
             if (mesh.numJoints > 0 || mesh.numMorphTargets >0) // skinned mesh
             {
@@ -82,6 +78,11 @@ void RenderMeshPass::render(ID3D12GraphicsCommandList* commandList, std::span<co
                 perInstance.modelMat = mesh.transform.Transpose();
                 perInstance.normalMat = mesh.normalMatrix.Transpose();
             }
+
+            // Note: Must go after setting per-instance data and before drawing the mesh
+            commandList->SetGraphicsRootConstantBufferView(SLOT_PER_INSTANCE_CB, ringBuffer->alloc(&perInstance));
+            commandList->SetGraphicsRootDescriptorTable(SLOT_TEXTURES_TABLE, mesh.material->getTextureTable());
+            commandList->IASetVertexBuffers(0, 1, &mesh.mesh->getVertexBufferView());
 
             if (mesh.mesh->getNumIndices() > 0) // indexed draw
             {
