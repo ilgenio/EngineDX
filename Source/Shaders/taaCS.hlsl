@@ -48,7 +48,7 @@ void main(uint2 globalIdx : SV_DispatchThreadID)
     float2 uv = (float2(globalIdx) + float2(0.5, 0.5)) / float2(width, height);
 
     float2 prevUV = uv - velocity[globalIdx]; // Use velocity buffer for reprojection
-//    float2 prevUV = reproject(uv, currentDepth);
+    //float2 prevUV = reproject(uv, currentDepth);
 
     if(prevUV.x < 0.0 || prevUV.x > 1.0 || prevUV.y < 0.0 || prevUV.y > 1.0)
     {
@@ -57,9 +57,7 @@ void main(uint2 globalIdx : SV_DispatchThreadID)
         return;
     }
 
-    uint2 prevPos = uint2(prevUV * float2(prevWidth, prevHeight));
-    
-    float3 prevColor = prevColorTex[prevPos].rgb;    
+    float3 prevColor = prevColorTex.SampleLevel(bilinearClamp, prevUV, 0).rgb;
     float3 currentColor = currentColorTex[globalIdx].rgb;
 
     // colour clampling
@@ -67,16 +65,27 @@ void main(uint2 globalIdx : SV_DispatchThreadID)
     float3 minColor = float3(9999.0, 9999.0, 9999.0);
     float3 maxColor = float3(-9999.0, -9999.0, -9999.0);
 
+    [unroll]
     for(int i = -1; i <= 1; ++i)
     {
+        int offsetPosX = globalIdx.x + i;
+
+        if(offsetPosX < 0 || offsetPosX >= width)
+        {
+            continue;
+        }
+
+        [unroll]
         for(int j = -1; j <= 1; ++j)
         {
-            int2 offsetPos = globalIdx + int2(i, j);
+            int offsetPosY = globalIdx.y + j;
 
-            if(offsetPos.x < 0 || offsetPos.x >= width || offsetPos.y < 0 || offsetPos.y >= height)
+            if(offsetPosY < 0 || offsetPosY >= height)
             {
                 continue;
             }
+
+            int2 offsetPos = int2(offsetPosX, offsetPosY);
             float3 sampleColor = currentColorTex[offsetPos].rgb;
 
             minColor = min(minColor, sampleColor);
@@ -86,10 +95,10 @@ void main(uint2 globalIdx : SV_DispatchThreadID)
 
     prevColor = clamp(prevColor, minColor, maxColor);
 
-    // TODO: Depth rejection 
+    // TODO: Depth/velocity rejection 
 
     // Blending factor, can be adjusted for more or less smoothing
-    const float alpha = 0.05;
+    const float alpha = 0.1;
 
     taaResult[globalIdx] = float4(lerp(prevColor, currentColor, alpha), 1.0);
 }

@@ -6,6 +6,7 @@
 #include "ModuleResources.h"
 #include "ModuleShaderDescriptors.h"
 #include "ModuleRingBuffer.h"
+#include "ModuleSamplers.h"
 
 #include "ReadData.h"
 #include "RenderStructs.h"
@@ -55,6 +56,8 @@ void TAAPass::render(ID3D12GraphicsCommandList* commandList, const RenderData& r
     commandList->SetComputeRootDescriptorTable(ROOT_TAA_DEPTH, renderData.gBuffer.getSrvTableDesc().getGPUHandle(GBuffer::BUFFER_DEPTH));
     commandList->SetComputeRootDescriptorTable(ROOT_TAA_VELOCITY, renderData.gBuffer.getSrvTableDesc().getGPUHandle(GBuffer::BUFFER_VELOCITY));
     commandList->SetComputeRootDescriptorTable(ROOT_TAA_RESULT, tableDesc.getGPUHandle(currentResult * 2 + 1));
+    
+    commandList->SetComputeRootDescriptorTable(ROOT_TAA_SAMPLERS, app->getSamplers()->getGPUHandle());
 
     UINT numGroupsX = getDivisedSize(width, 8);
     UINT numGroupsY = getDivisedSize(height, 8);
@@ -79,6 +82,7 @@ bool TAAPass::createRootSignature()
     CD3DX12_DESCRIPTOR_RANGE velocityRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 3);
 
     CD3DX12_DESCRIPTOR_RANGE uavRange(D3D12_DESCRIPTOR_RANGE_TYPE_UAV, 1, 0);
+    CD3DX12_DESCRIPTOR_RANGE sampRange(D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER, ModuleSamplers::COUNT, 0);
 
     rootParameter[ROOT_TAA_CONSTANTS].InitAsConstantBufferView(0, 0, D3D12_SHADER_VISIBILITY_ALL);
     rootParameter[ROOT_TAA_CURRENT_COLOR].InitAsDescriptorTable(1, &sourceRange, D3D12_SHADER_VISIBILITY_ALL);
@@ -86,6 +90,7 @@ bool TAAPass::createRootSignature()
     rootParameter[ROOT_TAA_DEPTH].InitAsDescriptorTable(1, &depthRange, D3D12_SHADER_VISIBILITY_ALL);
     rootParameter[ROOT_TAA_VELOCITY].InitAsDescriptorTable(1, &velocityRange, D3D12_SHADER_VISIBILITY_ALL);
     rootParameter[ROOT_TAA_RESULT].InitAsDescriptorTable(1, &uavRange, D3D12_SHADER_VISIBILITY_ALL);
+    rootParameter[ROOT_TAA_SAMPLERS].InitAsDescriptorTable(1, &sampRange, D3D12_SHADER_VISIBILITY_ALL);
     rootSignatureDesc.Init(NUM_ROOT_PARAMETERS_TAA, rootParameter, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_NONE);
 
     rootSignature = app->getD3D12()->createRootSignature(rootSignatureDesc);

@@ -14,6 +14,7 @@ class TAAPass
         ROOT_TAA_DEPTH,
         ROOT_TAA_VELOCITY,
         ROOT_TAA_RESULT,
+        ROOT_TAA_SAMPLERS,
 
         NUM_ROOT_PARAMETERS_TAA
     };
