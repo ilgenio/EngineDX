@@ -98,7 +98,7 @@ void main(uint2 globalIdx : SV_DispatchThreadID)
     // TODO: Depth/velocity rejection 
 
     // Blending factor, can be adjusted for more or less smoothing
-    const float alpha = 0.1;
+    const float alpha = 0.15;
 
     taaResult[globalIdx] = float4(lerp(prevColor, currentColor, alpha), 1.0);
 }

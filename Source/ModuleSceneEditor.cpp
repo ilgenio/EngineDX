@@ -6,6 +6,7 @@
 #include "ModuleScene.h"
 #include "ModuleRender.h"
 #include "ModuleCamera.h"
+#include "ModuleD3D12.h"
 
 #include "RenderStructs.h"
 #include "Mesh.h"
@@ -369,8 +370,15 @@ void ModuleSceneEditor::imGuiDrawProperties()
 
     ImGui::Separator();
     bool taaEnabled = app->getRender()->getApplyTAA();
-    ImGui::Checkbox("TAA Enabled", &taaEnabled);
-    app->getRender()->setApplyTAA(taaEnabled);
+    if (ImGui::Checkbox("TAA Enabled", &taaEnabled))
+    {
+        app->getRender()->setApplyTAA(taaEnabled);
+    }
+    bool vsyncEnabled = app->getD3D12()->isVsyncEnabled();
+    if (ImGui::Checkbox("VSync Enabled", &vsyncEnabled))
+    {
+        app->getD3D12()->setVsyncEnabled(vsyncEnabled);
+    }
 
     ImGui::End();   
 

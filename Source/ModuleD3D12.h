@@ -98,6 +98,9 @@ public:
 
     ComPtr<ID3D12RootSignature>         createRootSignature(const CD3DX12_ROOT_SIGNATURE_DESC& desc);
 
+    bool                               isVsyncEnabled() const { return vsync; } 
+    void                               setVsyncEnabled(bool enabled) { vsync = enabled; }
+
 private:
     void getWindowSize(unsigned& width, unsigned& height);
 private:
