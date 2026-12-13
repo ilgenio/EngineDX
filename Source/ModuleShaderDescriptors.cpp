@@ -13,7 +13,13 @@ ModuleShaderDescriptors::ModuleShaderDescriptors()
 
 ModuleShaderDescriptors::~ModuleShaderDescriptors()
 {
-    handles.forceCollectGarbage();
+    for (size_t i = 0; i < deferredFreeCount; ++i)
+    {
+        DeferredFree& df = deferredFrees[i];
+        handles.freeHandle(df.handle);
+    }
+
+    deferredFreeCount = 0;
 
     _ASSERTE(handles.getFreeCount() == handles.getSize());
 }
@@ -42,7 +48,22 @@ bool ModuleShaderDescriptors::init()
 
 void ModuleShaderDescriptors::preRender()
 {
-    collectGarbage();
+    UINT completedFrame = app->getD3D12()->getLastCompletedFrame();
+
+    for (size_t i = 0; i < deferredFreeCount; )
+    {
+        DeferredFree& df = deferredFrees[i];
+        if (completedFrame >= df.frame)
+        {
+            handles.freeHandle(df.handle);
+            deferredFreeCount--;
+            deferredFrees[i] = deferredFrees[deferredFreeCount];
+        }
+        else
+        {
+            ++i;
+        }
+    }
 }
 
 ShaderTableDesc ModuleShaderDescriptors::allocTable()
@@ -58,11 +79,24 @@ void ModuleShaderDescriptors::deferRelease(UINT handle)
 {
     if (handle)
     {
-        handles.deferRelease(handle, app->getD3D12()->getCurrentFrame());
-    }
-}
+        UINT currentFrame = app->getD3D12()->getCurrentFrame();
 
-void ModuleShaderDescriptors::collectGarbage()
-{
-    handles.collectGarbage(app->getD3D12()->getLastCompletedFrame());
+        _ASSERT_EXPR(handles.validHandle(handle), L"Invalid handle");
+
+        auto findDeferred = [&](UINT handle) -> UINT {
+            UINT i = 0;
+            for (; i < deferredFreeCount; ++i)
+            {
+                if (deferredFrees[i].handle == handle)
+                break;
+            }
+
+            return i;
+        };
+
+        _ASSERT_EXPR(findDeferred(handle) == deferredFreeCount, L"Handle already deferred for release");
+        _ASSERT_EXPR(deferredFreeCount < NUM_DESCRIPTORS, L"Deferred free array is full");
+
+        deferredFrees[deferredFreeCount++] = { currentFrame, handle};
+    }
 }

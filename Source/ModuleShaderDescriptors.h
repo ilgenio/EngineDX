@@ -2,7 +2,7 @@
 
 #include "Module.h"
 
-#include "DeferredFreeHandleManager.h"
+#include "HandleManager.h"
 #include "ShaderTableDesc.h"
 
 class ModuleShaderDescriptors : public Module
@@ -26,7 +26,6 @@ private:
     UINT alloc() { return handles.allocHandle(); }
     void release(UINT handle) { if (handle) handles.freeHandle(handle); }
     void deferRelease(UINT handle);
-    void collectGarbage();
 
     bool isValid(UINT handle) const { return handles.validHandle(handle); }
     UINT indexFromHandle(UINT handle) const { return handles.indexFromHandle(handle); }
@@ -38,7 +37,7 @@ private:
 
     enum { NUM_DESCRIPTORS = 4096, DESCRIPTORS_PER_TABLE = 8 };
 
-    typedef DeferredFreeHandleManager<NUM_DESCRIPTORS> Handles;
+    typedef HandleManager<NUM_DESCRIPTORS> Handles;
 
     ComPtr<ID3D12DescriptorHeap> heap;
 
@@ -48,5 +47,13 @@ private:
     D3D12_CPU_DESCRIPTOR_HANDLE cpuStart = {0};
     UINT descriptorSize = 0;
 
+    struct DeferredFree
+    {
+        UINT frame = 0;
+        UINT handle = 0;
+    };
+
     std::array<UINT, NUM_DESCRIPTORS> refCounts = {0};
+    std::array<DeferredFree, NUM_DESCRIPTORS> deferredFrees;
+    UINT deferredFreeCount = 0;
 };
