@@ -59,7 +59,6 @@ class Exercise11 : public Module
 
     std::unique_ptr<RenderTexture> renderTexture;
     ImVec2 canvasSize = ImVec2(0, 0);
-    ImVec2 canvasPos = ImVec2(0, 0);
 
 public:
 

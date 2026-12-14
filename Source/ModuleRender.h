@@ -53,7 +53,6 @@ class ModuleRender : public Module
     ImGuizmo::OPERATION gizmoOperation = ImGuizmo::TRANSLATE;
 
     ImVec2 canvasSize;
-    ImVec2 canvasPos;
     ShaderTableDesc debugDesc;
 
     typedef std::function<void(ID3D12GraphicsCommandList* commandList, const Matrix& view, const Matrix& proj)> Callback;

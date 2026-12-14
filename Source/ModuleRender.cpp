@@ -249,10 +249,7 @@ void ModuleRender::imGuiDrawCommands()
     const char* frameName = "Scene Frame";
     ImGuiID id(10);
 
-    ImVec2 max = ImGui::GetWindowContentRegionMax();
-    ImVec2 min = ImGui::GetWindowContentRegionMin();
-    canvasPos = min;
-    canvasSize = ImVec2(max.x - min.x, max.y - min.y);
+    canvasSize = ImGui::GetContentRegionAvail();
     ImVec2 cursorPos = ImGui::GetCursorScreenPos();
 
     ImGui::BeginChildFrame(id, canvasSize, ImGuiWindowFlags_NoScrollbar);

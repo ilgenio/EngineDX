@@ -94,7 +94,6 @@ class Exercise10 : public Module
 
     std::unique_ptr<RenderTexture>      renderTexture;
     ImVec2                              canvasSize;
-    ImVec2                              canvasPos;
 
     ShaderTableDesc                     debugTableDesc;
 

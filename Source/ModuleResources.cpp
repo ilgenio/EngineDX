@@ -291,18 +291,9 @@ void ModuleResources::deferRelease(ComPtr<ID3D12Resource> resource)
 {
     if(resource)
     {
-        UINT currentFrame = app->getD3D12()->getCurrentFrame();
+        _ASSERT_EXPR(std::find_if(deferredFrees.begin(), deferredFrees.end(), [resource](const DeferredFree &item) -> bool
+                               { return item.resource.Get() == resource.Get(); }) == deferredFrees.end(), L"Resource already deferred for release");
 
-        auto it = std::find_if(deferredFrees.begin(), deferredFrees.end(), [resource](const DeferredFree &item) -> bool
-                               { return item.resource.Get() == resource.Get(); });
-
-        if (it != deferredFrees.end())
-        {
-            it->frame = currentFrame;
-        }
-        else
-        {
-            deferredFrees.push_back({currentFrame, resource});
-        }
+        deferredFrees.push_back({app->getD3D12()->getCurrentFrame(), resource});
     }
 }
