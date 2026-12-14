@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 struct RenderData;
 
@@ -51,7 +51,7 @@ class DepthMinMaxPass
     
     ComPtr<ID3D12Resource> vpBuffer; 
     ComPtr<ID3D12Resource> depthMinMaxTexture[2]; // ping-pong textures for compute shader output
-    ShaderTableDesc shaderTableDesc;
+    ShaderDescriptors shaderTableDesc;
 
     UINT width = 0;
     UINT height = 0;

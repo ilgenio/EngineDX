@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 namespace tinygltf { class Model; struct Material;  }
 
@@ -61,7 +61,7 @@ public:
 
     void load(const tinygltf::Model& model, const tinygltf::Material& material, Type materialType, const char* basePath);
 
-    const ShaderTableDesc& getTexturesTableDesc() const { return textureTableDesc;}
+    const ShaderDescriptors& getTexturesTableDesc() const { return textureTableDesc;}
 
     Type getMaterialType() const { return materialType;  }
 
@@ -92,6 +92,6 @@ private:
     ComPtr<ID3D12Resource>  occlusionTex;
     ComPtr<ID3D12Resource>  normalTex;
     ComPtr<ID3D12Resource>  emissiveTex;
-    ShaderTableDesc         textureTableDesc;
+    ShaderDescriptors         textureTableDesc;
     std::string             name;
 };

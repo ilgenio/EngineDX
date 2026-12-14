@@ -1,7 +1,7 @@
 #pragma once
 
 #include "RenderTargetDesc.h"
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 #include "DepthStencilDesc.h"
 
 // GBuffer: Manages the deferred-rendering geometry buffers (G-buffer).
@@ -27,7 +27,7 @@ private:
     ComPtr<ID3D12Resource> depthTexture;
     
     RenderTargetDesc rtvDesc[BUFFER_COUNT];
-    ShaderTableDesc  srvDesc;
+    ShaderDescriptors  srvDesc;
     DepthStencilDesc dsvDesc;
 
     static const DXGI_FORMAT gBufferFormats[BUFFER_COUNT];
@@ -62,7 +62,7 @@ public:
     UINT getWidth() const { return width;  }
     UINT getHeight() const { return height;  }
 
-    const ShaderTableDesc& getSrvTableDesc() const { return srvDesc;  }
+    const ShaderDescriptors& getSrvTableDesc() const { return srvDesc;  }
     const RenderTargetDesc& getRtvDesc(EBuffers buffer) const { return rtvDesc[int(buffer)]; }
     const DepthStencilDesc& getDsvDesc() const { return dsvDesc; }
 

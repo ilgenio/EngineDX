@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 struct RenderData;
 
@@ -37,11 +37,19 @@ class TAAPass
         UINT pad[2]; // Padding to ensure 16-byte alignment
     };
 
+    enum DescriptorSlots
+    {
+        TAA0_OUT_SRV = 0,
+        TAA0_OUT_UAV = 1,
+        TAA1_OUT_SRV = 2,
+        TAA1_OUT_UAV = 3,
+    };
+
     ComPtr<ID3D12PipelineState> pso;
     ComPtr<ID3D12RootSignature> rootSignature;
 
     ComPtr<ID3D12Resource> taaResult[2];
-    ShaderTableDesc tableDesc;
+    ShaderDescriptors shaderDescriptors;
     
     UINT width = 0;
     UINT height = 0;
@@ -54,7 +62,7 @@ public:
     void render(ID3D12GraphicsCommandList* commandList, const RenderData& renderData, D3D12_GPU_DESCRIPTOR_HANDLE currentFrame);
     void resize(UINT width, UINT height);
 
-    D3D12_GPU_DESCRIPTOR_HANDLE getSrvHandle() const { return tableDesc.getGPUHandle(currentResult*2); }
+    D3D12_GPU_DESCRIPTOR_HANDLE getSrvHandle() const { return shaderDescriptors.getGPUHandle(currentResult*2); }
 
 
 private:

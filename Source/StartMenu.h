@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Module.h"
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 #include <memory>
 
@@ -12,7 +12,7 @@ class ImGuiPass;
 class StartMenu : public Module
 {
     unsigned selectedDemo = 0;
-    ShaderTableDesc debugDesc;
+    ShaderDescriptors debugDesc;
     std::unique_ptr<ImGuiPass> imguiPass;
 
 public:

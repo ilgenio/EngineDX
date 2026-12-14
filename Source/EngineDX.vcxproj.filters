@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <ClCompile Include="EngineDX.cpp">
@@ -97,7 +97,7 @@
     <ClCompile Include="SkyboxRenderPass.cpp">
       <Filter>Passes</Filter>
     </ClCompile>
-    <ClCompile Include="ShaderTableDesc.cpp">
+    <ClCompile Include="ShaderDescriptors.cpp">
       <Filter>Modules</Filter>
     </ClCompile>
     <ClCompile Include="DepthStencilDesc.cpp">
@@ -402,7 +402,7 @@
     <ClInclude Include="SkyboxRenderPass.h">
       <Filter>Passes</Filter>
     </ClInclude>
-    <ClInclude Include="ShaderTableDesc.h">
+    <ClInclude Include="ShaderDescriptors.h">
       <Filter>Modules</Filter>
     </ClInclude>
     <ClInclude Include="DepthStencilDesc.h">

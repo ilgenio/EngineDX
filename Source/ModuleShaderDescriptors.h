@@ -3,11 +3,11 @@
 #include "Module.h"
 
 #include "HandleManager.h"
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 class ModuleShaderDescriptors : public Module
 {
-    friend class ShaderTableDesc;
+    friend class ShaderDescriptors;
 
 public:
 
@@ -19,7 +19,7 @@ public:
 
     ID3D12DescriptorHeap* getHeap() { return heap.Get(); }
 
-    ShaderTableDesc allocTable();
+    ShaderDescriptors allocTable();
 
 private:
     

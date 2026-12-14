@@ -176,17 +176,16 @@ void SSAOPass::resize(UINT width, UINT height)
     blur0 = resources->createUnorderedAccessTexture2D(DXGI_FORMAT_R16_FLOAT, width, height, "ssaoBlur0");
     blur1 = resources->createUnorderedAccessTexture2D(DXGI_FORMAT_R16_FLOAT, width, height, "ssaoBlur1");
 
-
     ModuleTargetDescriptors* targetDescriptors = app->getTargetDescriptors();
-    rtv = targetDescriptors->createRTV(ssaoResult.Get());
+    renderTargetDesc = targetDescriptors->createRTV(ssaoResult.Get());
 
-    ModuleShaderDescriptors* shaderDescriptors = app->getShaderDescriptors();
-    srvDesc = shaderDescriptors->allocTable();
-    srvDesc.createTextureSRV(ssaoResult.Get(), 0);
-    srvDesc.createTextureSRV(blur0.Get(), 1);
-    srvDesc.createTextureSRV(blur1.Get(), 2);
-    srvDesc.createTextureUAV(blur0.Get(), 3);
-    srvDesc.createTextureUAV(blur1.Get(), 4);
+    ModuleShaderDescriptors* moduleShaderDescriptors = app->getShaderDescriptors();
+    shaderDescriptors = moduleShaderDescriptors->allocTable();
+    shaderDescriptors.createTextureSRV(ssaoResult.Get(), SSAO_OUT_SRV);
+    shaderDescriptors.createTextureSRV(blur0.Get(), BLUR0_OUT_SRV);
+    shaderDescriptors.createTextureSRV(blur1.Get(), BLUR1_OUT_SRV);
+    shaderDescriptors.createTextureUAV(blur0.Get(), BLUR0_OUT_UAV);
+    shaderDescriptors.createTextureUAV(blur1.Get(), BLUR1_OUT_UAV);
 }
 
 void SSAOPass::renderSSAO(ID3D12GraphicsCommandList *commandList, const RenderData &renderData)
@@ -205,7 +204,7 @@ void SSAOPass::renderSSAO(ID3D12GraphicsCommandList *commandList, const RenderDa
     params.bias = 0.0001f; // Example bias, can be adjusted or made dynamic
     ModuleRingBuffer* ringBuffer = app->getRingBuffer();
 
-    D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = rtv.getCPUHandle();
+    D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = renderTargetDesc.getCPUHandle();
     commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);
 
     D3D12_VIEWPORT viewport{ 0.0f, 0.0f, float(renderData.width), float(renderData.height), 0.0f, 1.0f };
@@ -239,7 +238,6 @@ void SSAOPass::blurSSAO(ID3D12GraphicsCommandList* commandList)
     ModuleRingBuffer* ringBuffer = app->getRingBuffer();
 
     // Horizontal blur
-
     BlurConstants blurData = {};
     blurData.directionX = 1;
     blurData.directionY = 0;
@@ -247,8 +245,8 @@ void SSAOPass::blurSSAO(ID3D12GraphicsCommandList* commandList)
     blurData.height = height;
 
     commandList->SetComputeRootConstantBufferView(ROOT_BLUR_CONSTANTS, ringBuffer->alloc(&blurData));
-    commandList->SetComputeRootDescriptorTable(ROOT_BLUR_INPUT, srvDesc.getGPUHandle(0));
-    commandList->SetComputeRootDescriptorTable(ROOT_BLUR_OUTPUT, srvDesc.getGPUHandle(3));
+    commandList->SetComputeRootDescriptorTable(ROOT_BLUR_INPUT, shaderDescriptors.getGPUHandle(SSAO_OUT_SRV));
+    commandList->SetComputeRootDescriptorTable(ROOT_BLUR_OUTPUT, shaderDescriptors.getGPUHandle(BLUR0_OUT_UAV));
     commandList->SetComputeRootDescriptorTable(ROOT_BLUR_SAMPLERS, app->getSamplers()->getGPUHandle(ModuleSamplers::LINEAR_WRAP));
 
     CD3DX12_RESOURCE_BARRIER barriers[2];
@@ -257,14 +255,12 @@ void SSAOPass::blurSSAO(ID3D12GraphicsCommandList* commandList)
     barriers[1] = CD3DX12_RESOURCE_BARRIER::Transition(blur0.Get(), D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
     commandList->ResourceBarrier(2, barriers);
 
-
     UINT dispatchX = getDivisedSize(width, GROUP_SIZE_X);
     UINT dispatchY = getDivisedSize(height, GROUP_SIZE_Y);
 
     commandList->Dispatch(dispatchX, dispatchY, 1);
 
     // Vertical blur
-
     barriers[0] = CD3DX12_RESOURCE_BARRIER::Transition(blur0.Get(), D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
     barriers[1] = CD3DX12_RESOURCE_BARRIER::Transition(blur1.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
     commandList->ResourceBarrier(2, &barriers[0]);
@@ -272,8 +268,8 @@ void SSAOPass::blurSSAO(ID3D12GraphicsCommandList* commandList)
     blurData.directionX = 0;
     blurData.directionY = 1;
     commandList->SetComputeRootConstantBufferView(ROOT_BLUR_CONSTANTS, ringBuffer->alloc(&blurData));
-    commandList->SetComputeRootDescriptorTable(ROOT_BLUR_INPUT, srvDesc.getGPUHandle(1));
-    commandList->SetComputeRootDescriptorTable(ROOT_BLUR_OUTPUT, srvDesc.getGPUHandle(4));
+    commandList->SetComputeRootDescriptorTable(ROOT_BLUR_INPUT, shaderDescriptors.getGPUHandle(BLUR0_OUT_SRV));
+    commandList->SetComputeRootDescriptorTable(ROOT_BLUR_OUTPUT, shaderDescriptors.getGPUHandle(BLUR1_OUT_UAV));
 
     commandList->Dispatch(dispatchX, dispatchY, 1);
 

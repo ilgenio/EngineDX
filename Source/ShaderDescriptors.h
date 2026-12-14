@@ -1,22 +1,24 @@
 #pragma once
 
-class ShaderTableDesc
+class ShaderDescriptors
 {
     UINT  handle = 0;
     UINT* refCount = nullptr;
 
 public:
 
-    ShaderTableDesc() = default;
-    ShaderTableDesc(UINT handle, UINT* refCount) : handle(handle), refCount(refCount) { addRef(); }
-    ShaderTableDesc(const ShaderTableDesc& other) : handle(other.handle), refCount(other.refCount) { addRef(); }
-    ShaderTableDesc(ShaderTableDesc&& other) noexcept : handle(other.handle), refCount(other.refCount) { other.handle = 0; other.refCount = nullptr; }
-    ~ShaderTableDesc() { release(); }
+    ShaderDescriptors() = default;
+    ShaderDescriptors(UINT handle, UINT* refCount) : handle(handle), refCount(refCount) { addRef(); }
+    ShaderDescriptors(const ShaderDescriptors& other) : handle(other.handle), refCount(other.refCount) { addRef(); }
+    ShaderDescriptors(ShaderDescriptors&& other) noexcept : handle(other.handle), refCount(other.refCount) { other.handle = 0; other.refCount = nullptr; }
+    ~ShaderDescriptors() { release(); }
 
-    ShaderTableDesc& operator=(const ShaderTableDesc& other);
-    ShaderTableDesc& operator=(ShaderTableDesc&& other);
+    ShaderDescriptors& operator=(const ShaderDescriptors& other);
+    ShaderDescriptors& operator=(ShaderDescriptors&& other);
 
     operator bool() const;
+
+    UINT getNumDescriptors() const;
 
     void createCBV(ID3D12Resource* resource, UINT8 slot = 0);
     void createTextureSRV(ID3D12Resource* resource, UINT8 slot = 0);

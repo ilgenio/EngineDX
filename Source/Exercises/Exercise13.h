@@ -2,7 +2,7 @@
 
 #include "Module.h"
 #include "BasicMaterial.h"
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 class BasicModel;
 class DebugDrawPass;
@@ -57,7 +57,7 @@ class Exercise13 : public Module
         ROOTPARAM_COUNT
     };
 
-    ShaderTableDesc debugDesc;
+    ShaderDescriptors debugDesc;
 
     std::unique_ptr<RenderTexture> renderTexture;
     ImVec2 canvasSize;

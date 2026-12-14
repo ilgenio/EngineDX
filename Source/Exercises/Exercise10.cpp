@@ -427,7 +427,7 @@ void Exercise10::renderToTexture(ID3D12GraphicsCommandList* commandList)
         {
             const BasicMaterial& material = model->getMaterials()[mesh.getMaterialIndex()];
 
-            const ShaderTableDesc& textureDesc = material.getTexturesTableDesc();
+            const ShaderDescriptors& textureDesc = material.getTexturesTableDesc();
 
             PerInstance perInstance = { model->getModelMatrix().Transpose(), model->getNormalMatrix().Transpose(), material.getMetallicRoughnessMaterial()};
 

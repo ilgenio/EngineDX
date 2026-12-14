@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 class IrradianceMapPass;
 class PrefilterEnvMapPass;
@@ -34,7 +34,7 @@ class Skybox
     ComPtr<ID3D12Resource>  prefilteredEnvMap;
     ComPtr<ID3D12Resource>  environmentBRDF;
 
-    ShaderTableDesc         tableDesc;
+    ShaderDescriptors       tableDesc;
     UINT                    iblMipLevels = 0;
     std::string             path;
 

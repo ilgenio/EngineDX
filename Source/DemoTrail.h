@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Module.h"
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 #include <deque>
 
@@ -58,7 +58,7 @@ class DemoTrail : public Module
     ComPtr<ID3D12RootSignature>  rootSignature;
     ComPtr<ID3D12PipelineState>  pso;
     ComPtr<ID3D12Resource>       texture;
-    ShaderTableDesc              textureDescriptor;  
+    ShaderDescriptors              textureDescriptor;
 
 public:
 

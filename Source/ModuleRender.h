@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Module.h"
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 #include "ImGuizmo.h"
 #include "RenderStructs.h"
 
@@ -53,7 +53,7 @@ class ModuleRender : public Module
     ImGuizmo::OPERATION gizmoOperation = ImGuizmo::TRANSLATE;
 
     ImVec2 canvasSize;
-    ShaderTableDesc debugDesc;
+    ShaderDescriptors debugDesc;
 
     typedef std::function<void(ID3D12GraphicsCommandList* commandList, const Matrix& view, const Matrix& proj)> Callback;
 

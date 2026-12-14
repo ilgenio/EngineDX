@@ -1,13 +1,13 @@
 #include "Globals.h"
 
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 #include "Application.h"
 #include "ModuleShaderDescriptors.h"
 #include "ModuleD3D12.h"
 
 
-ShaderTableDesc& ShaderTableDesc::operator=(const ShaderTableDesc&other)
+ShaderDescriptors& ShaderDescriptors::operator=(const ShaderDescriptors&other)
 {
     if (this != &other)
     {
@@ -20,7 +20,7 @@ ShaderTableDesc& ShaderTableDesc::operator=(const ShaderTableDesc&other)
     return *this;
 }
 
-ShaderTableDesc& ShaderTableDesc::operator=(ShaderTableDesc&& other)
+ShaderDescriptors& ShaderDescriptors::operator=(ShaderDescriptors&& other)
 {
     if (this != &other)
     {
@@ -34,12 +34,12 @@ ShaderTableDesc& ShaderTableDesc::operator=(ShaderTableDesc&& other)
     return *this;
 }
 
-ShaderTableDesc::operator bool() const 
+ShaderDescriptors::operator bool() const 
 { 
     return app->getShaderDescriptors()->isValid(handle); 
 }
 
-void ShaderTableDesc::release()
+void ShaderDescriptors::release()
 {
     if (refCount && --(*refCount) == 0)
     {
@@ -50,7 +50,7 @@ void ShaderTableDesc::release()
     }
 }
 
-void ShaderTableDesc::createCBV(ID3D12Resource *resource, UINT8 slot)
+void ShaderDescriptors::createCBV(ID3D12Resource *resource, UINT8 slot)
 {
     _ASSERTE(slot < ModuleShaderDescriptors::DESCRIPTORS_PER_TABLE);
 
@@ -71,7 +71,7 @@ void ShaderTableDesc::createCBV(ID3D12Resource *resource, UINT8 slot)
     app->getD3D12()->getDevice()->CreateConstantBufferView(&viewDesc, descriptors->getCPUHandle(handle, slot));
 }
 
-void ShaderTableDesc::createTextureSRV(ID3D12Resource *resource, UINT8 slot)
+void ShaderDescriptors::createTextureSRV(ID3D12Resource *resource, UINT8 slot)
 {
     _ASSERTE(slot < ModuleShaderDescriptors::DESCRIPTORS_PER_TABLE);
 
@@ -84,7 +84,7 @@ void ShaderTableDesc::createTextureSRV(ID3D12Resource *resource, UINT8 slot)
     }
 }
 
-void ShaderTableDesc::createTextureUAV(ID3D12Resource *resource, UINT8 slot)
+void ShaderDescriptors::createTextureUAV(ID3D12Resource *resource, UINT8 slot)
 {
     _ASSERTE(slot < ModuleShaderDescriptors::DESCRIPTORS_PER_TABLE);
 
@@ -97,7 +97,7 @@ void ShaderTableDesc::createTextureUAV(ID3D12Resource *resource, UINT8 slot)
     }
 }
 
-void ShaderTableDesc::createTexture2DSRV(ID3D12Resource* resource, DXGI_FORMAT format, UINT8 slot)
+void ShaderDescriptors::createTexture2DSRV(ID3D12Resource* resource, DXGI_FORMAT format, UINT8 slot)
 {
     _ASSERTE(slot < ModuleShaderDescriptors::DESCRIPTORS_PER_TABLE);
 
@@ -123,7 +123,7 @@ void ShaderTableDesc::createTexture2DSRV(ID3D12Resource* resource, DXGI_FORMAT f
     }
 }
 
-void ShaderTableDesc::createTexture2DSRV(ID3D12Resource *resource, UINT arraySlice, UINT mipSlice, UINT8 slot)
+void ShaderDescriptors::createTexture2DSRV(ID3D12Resource *resource, UINT arraySlice, UINT mipSlice, UINT8 slot)
 {
     if (resource)
     {
@@ -147,7 +147,7 @@ void ShaderTableDesc::createTexture2DSRV(ID3D12Resource *resource, UINT arraySli
     }
 }
 
-void ShaderTableDesc::createCubeTextureSRV(ID3D12Resource *resource, UINT8 slot)
+void ShaderDescriptors::createCubeTextureSRV(ID3D12Resource *resource, UINT8 slot)
 {
     _ASSERTE(slot < ModuleShaderDescriptors::DESCRIPTORS_PER_TABLE);
 
@@ -168,7 +168,7 @@ void ShaderTableDesc::createCubeTextureSRV(ID3D12Resource *resource, UINT8 slot)
     }
 }
 
-void ShaderTableDesc::createNullTexture2DSRV(UINT8 slot)
+void ShaderDescriptors::createNullTexture2DSRV(UINT8 slot)
 {
     _ASSERTE(slot < ModuleShaderDescriptors::DESCRIPTORS_PER_TABLE);
 
@@ -189,17 +189,22 @@ void ShaderTableDesc::createNullTexture2DSRV(UINT8 slot)
     }
 }
 
-void ShaderTableDesc::addRef()
+void ShaderDescriptors::addRef()
 {
     if (refCount) ++(*refCount);
 }
 
-D3D12_GPU_DESCRIPTOR_HANDLE ShaderTableDesc::getGPUHandle(UINT8 slot) const
+D3D12_GPU_DESCRIPTOR_HANDLE ShaderDescriptors::getGPUHandle(UINT8 slot) const
 {
     return app->getShaderDescriptors()->getGPUHandle(handle, slot);
 }
 
-D3D12_CPU_DESCRIPTOR_HANDLE ShaderTableDesc::getCPUHandle(UINT8 slot) const
+D3D12_CPU_DESCRIPTOR_HANDLE ShaderDescriptors::getCPUHandle(UINT8 slot) const
 {
     return app->getShaderDescriptors()->getCPUHandle(handle, slot);
+}
+
+UINT ShaderDescriptors::getNumDescriptors() const
+{
+    return ModuleShaderDescriptors::DESCRIPTORS_PER_TABLE;
 }

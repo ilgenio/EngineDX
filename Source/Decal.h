@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 class Decal
 {
@@ -22,7 +22,7 @@ class Decal
     ComPtr<ID3D12Resource> color;
     ComPtr<ID3D12Resource> normal;
 
-    ShaderTableDesc  textureTableDesc;
+    ShaderDescriptors  textureTableDesc;
 
     UINT materialFlags = 0; 
 
@@ -47,5 +47,5 @@ public:
     bool hasColor() const { return (materialFlags & FLAG_HAS_COLOR) != 0; }
     bool hasNormal() const { return (materialFlags & FLAG_HAS_NORMAL) != 0; }
 
-    const ShaderTableDesc& getTextureTableDesc() const { return textureTableDesc; }
+    const ShaderDescriptors& getTextureTableDesc() const { return textureTableDesc; }
 };

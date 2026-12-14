@@ -5,7 +5,7 @@
 #include "Application.h"
 #include "ModuleD3D12.h"
 
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 ModuleShaderDescriptors::ModuleShaderDescriptors()
 {
@@ -66,13 +66,13 @@ void ModuleShaderDescriptors::preRender()
     }
 }
 
-ShaderTableDesc ModuleShaderDescriptors::allocTable()
+ShaderDescriptors ModuleShaderDescriptors::allocTable()
 {
     UINT handle = alloc();
 
     _ASSERTE(handles.validHandle(handle));
 
-    return ShaderTableDesc(handle, &refCounts[indexFromHandle(handle)]);
+    return ShaderDescriptors(handle, &refCounts[indexFromHandle(handle)]);
 }
 
 void ModuleShaderDescriptors::deferRelease(UINT handle)

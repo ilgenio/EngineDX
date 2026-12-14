@@ -53,7 +53,7 @@ class Exercise7 : public Module
     std::unique_ptr<RenderTexture>      renderTexture;
     ImVec2                              canvasSize;
 
-    ShaderTableDesc descTable;
+    ShaderDescriptors descTable;
 
 public:
     Exercise7();

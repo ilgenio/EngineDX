@@ -2,7 +2,7 @@
 
 #include "DepthStencilDesc.h"
 #include "RenderTargetDesc.h"
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 #include<span>
 
 struct RenderMesh;
@@ -44,7 +44,7 @@ class ShadowMapPass
 
     DepthStencilDesc dsvDesc;
     RenderTargetDesc rtvDesc;
-    ShaderTableDesc  srvDesc;
+    ShaderDescriptors  srvDesc;
 
     ComPtr<ID3D12RootSignature> rootSignature;
     ComPtr<ID3D12PipelineState> pso;
@@ -55,7 +55,7 @@ public:
     ShadowMapPass();
     ~ShadowMapPass();
 
-    ShaderTableDesc getSRVDesc() const { return srvDesc; }  
+    ShaderDescriptors getSRVDesc() const { return srvDesc; }
 
     void render(ID3D12GraphicsCommandList* commandList, std::span<const RenderMesh> meshes, const RenderData& renderData);
 

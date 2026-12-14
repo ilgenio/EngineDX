@@ -1,7 +1,7 @@
 #pragma once
 
 #include "RenderTargetDesc.h"
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 struct RenderData;
 
@@ -52,6 +52,15 @@ class SSAOPass
         int height;
     };
 
+    enum DescriptorSlots
+    {
+        SSAO_OUT_SRV = 0,
+        BLUR0_OUT_SRV = 1,
+        BLUR1_OUT_SRV= 2,
+        BLUR0_OUT_UAV = 3,
+        BLUR1_OUT_UAV = 4,
+    };
+
     ComPtr<ID3D12PipelineState> pso;
     ComPtr<ID3D12RootSignature> rootSignature;
     ComPtr<ID3D12RootSignature> blurRootSignature;
@@ -61,8 +70,8 @@ class SSAOPass
     ComPtr<ID3D12Resource> blur0;
     ComPtr<ID3D12Resource> blur1;
 
-    RenderTargetDesc rtv;
-    ShaderTableDesc srvDesc;
+    RenderTargetDesc  renderTargetDesc;
+    ShaderDescriptors shaderDescriptors;
     UINT width = 0;
     UINT height = 0;
     Params params = {};
@@ -74,7 +83,7 @@ public:
     void resize(UINT width, UINT height);
     void render(ID3D12GraphicsCommandList* commandList, const RenderData& renderData);
 
-    D3D12_GPU_DESCRIPTOR_HANDLE getSSAOSRV() const { return srvDesc.getGPUHandle(2); }
+    D3D12_GPU_DESCRIPTOR_HANDLE getSSAOSRV() const { return shaderDescriptors.getGPUHandle(BLUR1_OUT_SRV); }
 
 private:
     bool createRootSignature();

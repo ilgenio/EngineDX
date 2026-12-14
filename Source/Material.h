@@ -1,7 +1,7 @@
 #pragma once
 
 
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 namespace tinygltf { struct Material; class Model; }
 
@@ -62,7 +62,7 @@ private:
     Data                    data;
     TextureInfo             textures[TEX_SLOT_COUNT];
     ALPHAMODE               alphaMode = ALPHA_MODE_OPAQUE;
-    ShaderTableDesc         textureTableDesc;
+    ShaderDescriptors         textureTableDesc;
     Model*                  parent = nullptr;
 
 public:

@@ -1,7 +1,7 @@
 #pragma once
 
 
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 #include "RenderTargetDesc.h"
 #include "DepthStencilDesc.h"
 
@@ -25,7 +25,7 @@ class RenderTexture
     bool autoResolveMSAA = false;
     bool msaa = false;
 
-    ShaderTableDesc srvDesc;
+    ShaderDescriptors srvDesc;
     RenderTargetDesc rtvDesc;
     DepthStencilDesc dsvDesc;
 
@@ -64,7 +64,7 @@ public:
     UINT getWidth() const { return width;  }
     UINT getHeight() const { return height;  }
     D3D12_GPU_DESCRIPTOR_HANDLE getSrvHandle() const { return srvDesc.getGPUHandle(); }
-    const ShaderTableDesc& getSrvTableDesc() const { return srvDesc;  }
+    const ShaderDescriptors& getSrvTableDesc() const { return srvDesc;  }
     const RenderTargetDesc& getRtvDesc() const { return rtvDesc; }
     const DepthStencilDesc& getDsvDesc() const { return dsvDesc; }
 

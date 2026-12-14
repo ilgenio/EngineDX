@@ -104,7 +104,7 @@ ComPtr<ID3D12Resource> HDRToCubemapPass::generate(D3D12_GPU_DESCRIPTOR_HANDLE hd
 
     for (UINT i = 1; i < numMips; ++i)
     {
-        ShaderTableDesc tableDesc = descriptors->allocTable();
+        ShaderDescriptors tableDesc = descriptors->allocTable();
         UINT dim = UINT(size >> i);
 
         for (UINT j = 0; j < 6; ++j)

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -250,7 +250,7 @@
     <ClInclude Include="Resource.h" />
     <ClInclude Include="Ring.h" />
     <ClInclude Include="Scene.h" />
-    <ClInclude Include="ShaderTableDesc.h" />
+    <ClInclude Include="ShaderDescriptors.h" />
     <ClInclude Include="ShadowMapPass.h" />
     <ClInclude Include="SimpleMath.h" />
     <ClInclude Include="SkinningPass.h" />
@@ -418,7 +418,7 @@
     <ClCompile Include="RenderTexture.cpp" />
     <ClCompile Include="Ring.cpp" />
     <ClCompile Include="Scene.cpp" />
-    <ClCompile Include="ShaderTableDesc.cpp" />
+    <ClCompile Include="ShaderDescriptors.cpp" />
     <ClCompile Include="ShadowMapPass.cpp" />
     <ClCompile Include="SimpleMath.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>

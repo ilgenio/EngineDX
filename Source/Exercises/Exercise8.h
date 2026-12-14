@@ -6,7 +6,7 @@
 #include <imgui.h>
 #include "ImGuizmo.h"
 #include "BasicMaterial.h"
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 class BasicModel;
 class RenderTexture;
@@ -96,7 +96,7 @@ class Exercise8 : public Module
     std::unique_ptr<RenderTexture>      renderTexture;
     ImVec2                              canvasSize;
 
-    ShaderTableDesc                     tableDesc;
+    ShaderDescriptors                     tableDesc;
 
 public:
     Exercise8();

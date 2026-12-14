@@ -2,7 +2,7 @@
 
 #include "Module.h"
 #include "ImGuiPass.h"
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 class DebugDrawPass;
 class SkyboxRenderPass;
@@ -22,7 +22,7 @@ class Exercise9 : public Module
 
     bool                                showAxis        = true;
     bool                                showGrid        = true;
-    ShaderTableDesc                     tableDesc;
+    ShaderDescriptors                     tableDesc;
 
 public:
 

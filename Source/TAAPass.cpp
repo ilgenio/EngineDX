@@ -52,10 +52,10 @@ void TAAPass::render(ID3D12GraphicsCommandList* commandList, const RenderData& r
 
     commandList->SetComputeRootConstantBufferView(ROOT_TAA_CONSTANTS, ringBuffer->alloc(&constants));
     commandList->SetComputeRootDescriptorTable(ROOT_TAA_CURRENT_COLOR, currentFrame);
-    commandList->SetComputeRootDescriptorTable(ROOT_TAA_PREV_COLOR, tableDesc.getGPUHandle(prevResult * 2));
+    commandList->SetComputeRootDescriptorTable(ROOT_TAA_PREV_COLOR, shaderDescriptors.getGPUHandle(prevResult * 2));
     commandList->SetComputeRootDescriptorTable(ROOT_TAA_DEPTH, renderData.gBuffer.getSrvTableDesc().getGPUHandle(GBuffer::BUFFER_DEPTH));
     commandList->SetComputeRootDescriptorTable(ROOT_TAA_VELOCITY, renderData.gBuffer.getSrvTableDesc().getGPUHandle(GBuffer::BUFFER_VELOCITY));
-    commandList->SetComputeRootDescriptorTable(ROOT_TAA_RESULT, tableDesc.getGPUHandle(currentResult * 2 + 1));
+    commandList->SetComputeRootDescriptorTable(ROOT_TAA_RESULT, shaderDescriptors.getGPUHandle(currentResult * 2 + 1));
     
     commandList->SetComputeRootDescriptorTable(ROOT_TAA_SAMPLERS, app->getSamplers()->getGPUHandle());
 
@@ -130,10 +130,10 @@ void TAAPass::resize(UINT width, UINT height)
     taaResult[0] = resources->createUnorderedAccessTexture2D(DXGI_FORMAT_R8G8B8A8_UNORM, width, height, "taaResult_0");
     taaResult[1] = resources->createUnorderedAccessTexture2D(DXGI_FORMAT_R8G8B8A8_UNORM, width, height, "taaResult_1");
 
-    ModuleShaderDescriptors* shaderDescriptors = app->getShaderDescriptors();
-    tableDesc = shaderDescriptors->allocTable();
-    tableDesc.createTextureSRV(taaResult[0].Get(), 0);
-    tableDesc.createTextureUAV(taaResult[0].Get(), 1);
-    tableDesc.createTextureSRV(taaResult[1].Get(), 2);
-    tableDesc.createTextureUAV(taaResult[1].Get(), 3);
+    ModuleShaderDescriptors* descriptors = app->getShaderDescriptors();
+    shaderDescriptors = descriptors->allocTable();
+    shaderDescriptors.createTextureSRV(taaResult[0].Get(), TAA0_OUT_SRV);
+    shaderDescriptors.createTextureUAV(taaResult[0].Get(), TAA0_OUT_UAV);
+    shaderDescriptors.createTextureSRV(taaResult[1].Get(), TAA1_OUT_SRV);
+    shaderDescriptors.createTextureUAV(taaResult[1].Get(), TAA1_OUT_UAV);
 }

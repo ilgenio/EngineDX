@@ -2,7 +2,7 @@
 
 #include "Module.h"
 #include "BasicMaterial.h"
-#include "ShaderTableDesc.h"
+#include "ShaderDescriptors.h"
 
 class BasicModel;
 class DebugDrawPass;
@@ -55,7 +55,7 @@ class Exercise11 : public Module
         TEX_SLOT_COUNT = 6
     };
 
-    ShaderTableDesc tableDesc;
+    ShaderDescriptors tableDesc;
 
     std::unique_ptr<RenderTexture> renderTexture;
     ImVec2 canvasSize = ImVec2(0, 0);
